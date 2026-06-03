@@ -176,22 +176,20 @@ function setSyncStatus(saving) {
   document.getElementById('sync-label').textContent = saving ? 'Saving...' : 'All saved';
 }
 
-async function saveState() {
-  setSyncStatus(true);
-  try {
-    await window.storage.set(STORAGE_KEY, JSON.stringify(state));
-  } catch(e) { console.error(e); }
-  setSyncStatus(false);
+function saveState() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
 }
 
-async function loadState() {
+function loadState() {
   try {
-    const res = await window.storage.get(STORAGE_KEY);
-    if (res && res.value) {
-      const loaded = JSON.parse(res.value);
-      state = loaded;
+    const res = localStorage.getItem(STORAGE_KEY);
+    if (res) {
+      state = JSON.parse(res);
     }
-  } catch(e) {}
+  } catch (e) {
+    console.error(e);
+  }
+
   applyNames();
   setDefaultDates();
   renderHistory();
