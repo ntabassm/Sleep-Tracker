@@ -1,0 +1,408 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+.app{padding:1.5rem 0}
+.tabs{display:flex;gap:8px;margin-bottom:1.5rem;flex-wrap:wrap}
+.tab{padding:8px 18px;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);background:transparent;cursor:pointer;font-size:14px;color:var(--color-text-secondary);transition:all 0.15s}
+.tab.active{background:var(--color-background-secondary);color:var(--color-text-primary);border-color:var(--color-border-primary);font-weight:500}
+.section{display:none}
+.section.active{display:block}
+.card{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:1rem 1.25rem;margin-bottom:1rem}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:1rem}
+.metric{background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:1rem}
+.metric-label{font-size:12px;color:var(--color-text-secondary);margin-bottom:4px}
+.metric-value{font-size:22px;font-weight:500}
+label{font-size:13px;color:var(--color-text-secondary);display:block;margin-bottom:4px;margin-top:12px}
+input,select{width:100%;padding:8px 10px;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);background:var(--color-background-primary);color:var(--color-text-primary);font-size:14px}
+.btn{display:inline-block;padding:9px 20px;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);background:transparent;color:var(--color-text-primary);font-size:14px;cursor:pointer;margin-top:16px;transition:background 0.12s}
+.btn:hover{background:var(--color-background-secondary)}
+.btn-a{border-color:#3266ad;color:#3266ad}
+.btn-b{border-color:#b05e8b;color:#b05e8b}
+.btn-danger{border-color:var(--color-border-danger);color:var(--color-text-danger);font-size:12px;padding:5px 12px;margin-top:0}
+.row-log{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:0.5px solid var(--color-border-tertiary);font-size:13px;gap:8px;flex-wrap:wrap}
+.row-log:last-child{border-bottom:none}
+.dot-a{display:inline-block;width:8px;height:8px;border-radius:50%;background:#3266ad;margin-right:5px}
+.dot-b{display:inline-block;width:8px;height:8px;border-radius:50%;background:#b05e8b;margin-right:5px}
+.badge{font-size:11px;padding:2px 8px;border-radius:12px;font-weight:500}
+.badge-good{background:#eaf3de;color:#27500A}
+.badge-ok{background:#FAEEDA;color:#633806}
+.badge-low{background:#FCEBEB;color:#791F1F}
+.status{font-size:12px;color:var(--color-text-tertiary);margin-bottom:1rem;display:flex;align-items:center;gap:6px}
+.status-dot{width:7px;height:7px;border-radius:50%;background:#639922;display:inline-block}
+.status-dot.saving{background:#EF9F27}
+h2{font-size:18px;font-weight:500;margin-bottom:1rem}
+h3{font-size:14px;font-weight:500;margin-bottom:8px;color:var(--color-text-secondary)}
+.no-data{font-size:13px;color:var(--color-text-tertiary);padding:1rem 0}
+.legend-row{display:flex;gap:16px;margin-bottom:8px;font-size:12px;color:var(--color-text-secondary)}
+.legend-item{display:flex;align-items:center;gap:5px}
+.leg-swatch-a{width:12px;height:3px;background:#3266ad;border-radius:2px;display:inline-block}
+.leg-swatch-b{width:12px;height:0;border-top:2.5px dashed #b05e8b;display:inline-block}
+.export-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}
+</style>
+
+<h2 class="sr-only" style="position:absolute;width:1px;height:1px;overflow:hidden">Couples sleep tracker with persistent logging and comparison</h2>
+
+<div class="app">
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.5rem;flex-wrap:wrap;gap:8px">
+    <h2 style="margin-bottom:0">Sleep tracker <i class="ti ti-moon" aria-hidden="true" style="font-size:17px;color:var(--color-text-secondary)"></i></h2>
+    <div class="status"><span class="status-dot" id="sync-dot"></span><span id="sync-label">All saved</span></div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('log')">Log sleep</button>
+    <button class="tab" onclick="switchTab('history')">History</button>
+    <button class="tab" onclick="switchTab('compare')">Compare</button>
+    <button class="tab" onclick="switchTab('settings')">Settings</button>
+  </div>
+
+  <div class="section active" id="sec-log">
+    <div class="grid2">
+      <div class="card">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">
+          <span class="dot-a"></span>
+          <span style="font-weight:500;font-size:15px" id="lbl-a">You</span>
+        </div>
+        <label>Date</label><input type="date" id="date-a">
+        <label>Bedtime</label><input type="time" id="bed-a" value="23:00">
+        <label>Wake time</label><input type="time" id="wake-a" value="07:00">
+        <label>Quality</label>
+        <select id="qual-a">
+          <option value="great">Great</option>
+          <option value="ok" selected>Okay</option>
+          <option value="poor">Poor</option>
+        </select>
+        <label>Note (optional)</label>
+        <input type="text" id="note-a" placeholder="e.g. woke up twice">
+        <button class="btn btn-a" onclick="logEntry('a')">Log your sleep</button>
+      </div>
+      <div class="card">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">
+          <span class="dot-b"></span>
+          <span style="font-weight:500;font-size:15px" id="lbl-b">Partner</span>
+        </div>
+        <label>Date</label><input type="date" id="date-b">
+        <label>Bedtime</label><input type="time" id="bed-b" value="23:30">
+        <label>Wake time</label><input type="time" id="wake-b" value="07:30">
+        <label>Quality</label>
+        <select id="qual-b">
+          <option value="great">Great</option>
+          <option value="ok" selected>Okay</option>
+          <option value="poor">Poor</option>
+        </select>
+        <label>Note (optional)</label>
+        <input type="text" id="note-b" placeholder="e.g. fell asleep fast">
+        <button class="btn btn-b" onclick="logEntry('b')">Log partner's sleep</button>
+      </div>
+    </div>
+    <div id="log-feedback" style="font-size:13px;color:var(--color-text-success);min-height:20px;margin-bottom:4px"></div>
+  </div>
+
+  <div class="section" id="sec-history">
+    <div class="card">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;flex-wrap:wrap;gap:8px">
+        <h3 style="margin-bottom:0">All entries</h3>
+        <div style="display:flex;gap:8px;align-items:center">
+          <select id="filter-who" onchange="renderHistory()" style="width:auto;padding:5px 8px;font-size:13px">
+            <option value="all">Both</option>
+            <option value="a" id="filter-a-opt">You</option>
+            <option value="b" id="filter-b-opt">Partner</option>
+          </select>
+        </div>
+      </div>
+      <div id="history-list"><p class="no-data">No entries yet.</p></div>
+    </div>
+    <div class="card">
+      <h3>Export data</h3>
+      <div class="export-row">
+        <button class="btn" onclick="exportCSV()"><i class="ti ti-download" aria-hidden="true" style="font-size:15px;vertical-align:-2px;margin-right:5px"></i>Download CSV</button>
+        <span style="font-size:12px;color:var(--color-text-tertiary)" id="export-count"></span>
+      </div>
+    </div>
+  </div>
+
+  <div class="section" id="sec-compare">
+    <div class="grid2">
+      <div class="card">
+        <div style="display:flex;align-items:center;gap:6px;margin-bottom:12px"><span class="dot-a"></span><span style="font-weight:500" id="cmp-name-a">You</span></div>
+        <div class="metric"><div class="metric-label">Avg. sleep</div><div class="metric-value" style="color:#3266ad" id="avg-a">—</div></div>
+        <div style="margin-top:10px;font-size:12px;color:var(--color-text-secondary)" id="det-a"></div>
+      </div>
+      <div class="card">
+        <div style="display:flex;align-items:center;gap:6px;margin-bottom:12px"><span class="dot-b"></span><span style="font-weight:500" id="cmp-name-b">Partner</span></div>
+        <div class="metric"><div class="metric-label">Avg. sleep</div><div class="metric-value" style="color:#b05e8b" id="avg-b">—</div></div>
+        <div style="margin-top:10px;font-size:12px;color:var(--color-text-secondary)" id="det-b"></div>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Sleep over time</h3>
+      <div class="legend-row">
+        <span class="legend-item"><span class="leg-swatch-a"></span><span id="leg-a">You</span></span>
+        <span class="legend-item"><span class="leg-swatch-b"></span><span id="leg-b">Partner</span></span>
+      </div>
+      <div style="position:relative;width:100%;height:220px">
+        <canvas id="sleepChart" role="img" aria-label="Line chart comparing nightly sleep hours for both partners over time">No chart data yet.</canvas>
+      </div>
+    </div>
+    <div class="card">
+      <h3><i class="ti ti-bulb" aria-hidden="true" style="font-size:15px;vertical-align:-2px;margin-right:4px"></i>Summary</h3>
+      <div id="insight" style="font-size:13px;color:var(--color-text-secondary);line-height:1.8">Log at least 3 nights each to see insights.</div>
+    </div>
+  </div>
+
+  <div class="section" id="sec-settings">
+    <div class="card">
+      <h3>Names</h3>
+      <label>Your name</label><input type="text" id="set-name-a" placeholder="e.g. Sarah">
+      <label>Partner's name</label><input type="text" id="set-name-b" placeholder="e.g. Alex">
+      <button class="btn" onclick="saveNames()" style="margin-top:14px">Save names</button>
+    </div>
+    <div class="card">
+      <h3>Data</h3>
+      <p style="font-size:13px;color:var(--color-text-secondary);margin-bottom:12px">Your sleep data is stored persistently in this artifact. It stays saved across sessions.</p>
+      <div id="data-summary" style="font-size:13px;color:var(--color-text-secondary);margin-bottom:12px"></div>
+      <button class="btn btn-danger" onclick="clearData()"><i class="ti ti-trash" aria-hidden="true" style="font-size:14px;vertical-align:-2px;margin-right:4px"></i>Clear all data</button>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+let state = { names: { a: 'You', b: 'Partner' }, logs: { a: [], b: [] } };
+let chart = null;
+const STORAGE_KEY = 'sleep-tracker-data';
+
+function setSyncStatus(saving) {
+  document.getElementById('sync-dot').className = 'status-dot' + (saving ? ' saving' : '');
+  document.getElementById('sync-label').textContent = saving ? 'Saving...' : 'All saved';
+}
+
+async function saveState() {
+  setSyncStatus(true);
+  try {
+    await window.storage.set(STORAGE_KEY, JSON.stringify(state));
+  } catch(e) { console.error(e); }
+  setSyncStatus(false);
+}
+
+async function loadState() {
+  try {
+    const res = await window.storage.get(STORAGE_KEY);
+    if (res && res.value) {
+      const loaded = JSON.parse(res.value);
+      state = loaded;
+    }
+  } catch(e) {}
+  applyNames();
+  setDefaultDates();
+  renderHistory();
+  updateExportCount();
+  updateDataSummary();
+}
+
+function applyNames() {
+  const a = state.names.a, b = state.names.b;
+  ['lbl-a','cmp-name-a','leg-a'].forEach(id => { const el=document.getElementById(id); if(el) el.textContent=a; });
+  ['lbl-b','cmp-name-b','leg-b'].forEach(id => { const el=document.getElementById(id); if(el) el.textContent=b; });
+  document.getElementById('filter-a-opt').textContent = a;
+  document.getElementById('filter-b-opt').textContent = b;
+  document.getElementById('set-name-a').value = a;
+  document.getElementById('set-name-b').value = b;
+}
+
+function setDefaultDates() {
+  const t = new Date().toISOString().slice(0,10);
+  ['date-a','date-b'].forEach(id => { document.getElementById(id).value = t; });
+}
+
+function calcHours(bed, wake) {
+  const [bh,bm] = bed.split(':').map(Number);
+  const [wh,wm] = wake.split(':').map(Number);
+  let m = (wh*60+wm) - (bh*60+bm);
+  if (m <= 0) m += 1440;
+  return +(m/60).toFixed(2);
+}
+
+function fmtH(h) {
+  const hrs = Math.floor(h), mins = Math.round((h-hrs)*60);
+  return mins > 0 ? `${hrs}h ${mins}m` : `${hrs}h`;
+}
+
+function qualBadge(q) {
+  if (q==='great') return '<span class="badge badge-good">great</span>';
+  if (q==='ok') return '<span class="badge badge-ok">okay</span>';
+  return '<span class="badge badge-low">poor</span>';
+}
+
+function logEntry(p) {
+  const date = document.getElementById(`date-${p}`).value;
+  const bed = document.getElementById(`bed-${p}`).value;
+  const wake = document.getElementById(`wake-${p}`).value;
+  const qual = document.getElementById(`qual-${p}`).value;
+  const note = document.getElementById(`note-${p}`).value.trim();
+  if (!date||!bed||!wake) { showFeedback('Fill in date, bedtime, and wake time.', true); return; }
+  const hrs = calcHours(bed, wake);
+  if (hrs > 16 || hrs < 1) { showFeedback('Check the times — something looks off.', true); return; }
+  const entry = { date, bed, wake, hours: hrs, quality: qual, note, logged: new Date().toISOString() };
+  const idx = state.logs[p].findIndex(l => l.date === date);
+  if (idx >= 0) { state.logs[p][idx] = entry; showFeedback(`Updated ${state.names[p]}'s entry for ${date}`); }
+  else { state.logs[p].push(entry); state.logs[p].sort((a,b)=>a.date.localeCompare(b.date)); showFeedback(`Logged ${fmtH(hrs)} for ${state.names[p]}!`); }
+  document.getElementById(`note-${p}`).value = '';
+  saveState();
+  renderHistory();
+  updateExportCount();
+  updateDataSummary();
+}
+
+let feedbackTimer;
+function showFeedback(msg, err=false) {
+  const el = document.getElementById('log-feedback');
+  el.textContent = msg;
+  el.style.color = err ? 'var(--color-text-danger)' : 'var(--color-text-success)';
+  clearTimeout(feedbackTimer);
+  feedbackTimer = setTimeout(() => { el.textContent = ''; }, 3000);
+}
+
+function renderHistory() {
+  const who = document.getElementById('filter-who').value;
+  const all = [];
+  if (who !== 'b') state.logs.a.forEach(l => all.push({...l, p:'a'}));
+  if (who !== 'a') state.logs.b.forEach(l => all.push({...l, p:'b'}));
+  all.sort((a,b) => b.date.localeCompare(a.date));
+  const el = document.getElementById('history-list');
+  if (!all.length) { el.innerHTML='<p class="no-data">No entries yet — start logging!</p>'; return; }
+  el.innerHTML = all.map(l => `
+    <div class="row-log">
+      <span><span class="dot-${l.p}"></span><strong>${l.date}</strong>&ensp;${state.names[l.p]}</span>
+      <span style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+        ${qualBadge(l.quality)}
+        <span style="font-weight:500">${fmtH(l.hours)}</span>
+        <span style="color:var(--color-text-tertiary);font-size:12px">${l.bed} – ${l.wake}</span>
+        ${l.note?`<span style="color:var(--color-text-tertiary);font-style:italic">${l.note}</span>`:''}
+        <button class="btn btn-danger" onclick="deleteEntry('${l.p}','${l.date}')" aria-label="Delete entry" style="padding:3px 8px;margin-top:0"><i class="ti ti-trash" aria-hidden="true" style="font-size:13px"></i></button>
+      </span>
+    </div>`).join('');
+}
+
+function deleteEntry(p, date) {
+  state.logs[p] = state.logs[p].filter(l => l.date !== date);
+  saveState();
+  renderHistory();
+  updateExportCount();
+  updateDataSummary();
+  if (document.getElementById('sec-compare').classList.contains('active')) renderCompare();
+}
+
+function saveNames() {
+  const a = document.getElementById('set-name-a').value.trim();
+  const b = document.getElementById('set-name-b').value.trim();
+  if (a) state.names.a = a;
+  if (b) state.names.b = b;
+  applyNames();
+  saveState();
+  showFeedback('Names saved!');
+}
+
+function avg(arr) { return arr.length ? arr.reduce((s,v)=>s+v,0)/arr.length : null; }
+
+function renderCompare() {
+  const ha = state.logs.a.map(l=>l.hours);
+  const hb = state.logs.b.map(l=>l.hours);
+  const avgA = avg(ha), avgB = avg(hb);
+  document.getElementById('avg-a').textContent = avgA!==null ? fmtH(avgA) : '—';
+  document.getElementById('avg-b').textContent = avgB!==null ? fmtH(avgB) : '—';
+  document.getElementById('det-a').innerHTML = ha.length ? `${ha.length} nights &nbsp;·&nbsp; min ${fmtH(Math.min(...ha))} / max ${fmtH(Math.max(...ha))}` : '';
+  document.getElementById('det-b').innerHTML = hb.length ? `${hb.length} nights &nbsp;·&nbsp; min ${fmtH(Math.min(...hb))} / max ${fmtH(Math.max(...hb))}` : '';
+  buildChart();
+  buildInsight(avgA, avgB, ha, hb);
+}
+
+function buildChart() {
+  const allDates = [...new Set([...state.logs.a.map(l=>l.date),...state.logs.b.map(l=>l.date)])].sort();
+  const dA = allDates.map(d=>{const e=state.logs.a.find(l=>l.date===d);return e?+e.hours.toFixed(2):null;});
+  const dB = allDates.map(d=>{const e=state.logs.b.find(l=>l.date===d);return e?+e.hours.toFixed(2):null;});
+  const labels = allDates.map(d=>{const[,m,day]=d.split('-');return`${m}/${day}`;});
+  if (chart) chart.destroy();
+  chart = new Chart(document.getElementById('sleepChart').getContext('2d'), {
+    type: 'line',
+    data: { labels, datasets: [
+      { label: state.names.a, data: dA, borderColor:'#3266ad', backgroundColor:'rgba(50,102,173,0.07)', pointBackgroundColor:'#3266ad', borderWidth:2, tension:0.3, spanGaps:false },
+      { label: state.names.b, data: dB, borderColor:'#b05e8b', backgroundColor:'rgba(176,94,139,0.07)', pointBackgroundColor:'#b05e8b', borderWidth:2, borderDash:[5,4], tension:0.3, spanGaps:false }
+    ]},
+    options: { responsive:true, maintainAspectRatio:false,
+      plugins:{ legend:{display:false} },
+      scales:{ y:{min:3,max:12,ticks:{callback:v=>`${v}h`,font:{size:11}},grid:{color:'rgba(128,128,128,0.1)'}}, x:{ticks:{font:{size:11},maxRotation:45,autoSkip:true,maxTicksLimit:12},grid:{display:false}} }
+    }
+  });
+}
+
+function buildInsight(avgA, avgB, ha, hb) {
+  const el = document.getElementById('insight');
+  if (!avgA && !avgB) { el.textContent='Log at least 3 nights each to see insights.'; return; }
+  let html = '';
+  const rec = 8;
+  if (avgA && ha.length >= 3) {
+    const diff = +(avgA-rec).toFixed(1);
+    html += `<strong>${state.names.a}</strong> averages <strong>${fmtH(avgA)}</strong>/night`;
+    html += diff >= 0 ? ` — above the 8h target. 🎉` : ` — ${fmtH(Math.abs(diff))} below the 8h target.`;
+    const goods = ha.filter(h=>h>=7).length;
+    html += ` ${goods} of ${ha.length} nights were 7h+.<br>`;
+  }
+  if (avgB && hb.length >= 3) {
+    const diff = +(avgB-rec).toFixed(1);
+    html += `<strong>${state.names.b}</strong> averages <strong>${fmtH(avgB)}</strong>/night`;
+    html += diff >= 0 ? ` — above the 8h target. 🎉` : ` — ${fmtH(Math.abs(diff))} below the 8h target.`;
+    const goods = hb.filter(h=>h>=7).length;
+    html += ` ${goods} of ${hb.length} nights were 7h+.<br>`;
+  }
+  if (avgA && avgB) {
+    const gap = Math.abs(avgA-avgB).toFixed(1);
+    const more = avgA>avgB ? state.names.a : state.names.b;
+    html += `<br>`;
+    if (+gap > 0.5) html += `${more} sleeps about ${fmtH(gap)} more on average.`;
+    else html += `Your averages are within ${fmtH(gap)} of each other — very close!`;
+  }
+  el.innerHTML = html || 'Log at least 3 nights each to see insights.';
+}
+
+function updateExportCount() {
+  const total = state.logs.a.length + state.logs.b.length;
+  document.getElementById('export-count').textContent = total ? `${total} total entries` : '';
+}
+
+function updateDataSummary() {
+  const a = state.logs.a.length, b = state.logs.b.length;
+  document.getElementById('data-summary').textContent = `${a} entries for ${state.names.a}, ${b} for ${state.names.b}.`;
+}
+
+function exportCSV() {
+  const rows = [['Person','Date','Bedtime','Wake','Hours','Quality','Note']];
+  state.logs.a.forEach(l=>rows.push([state.names.a,l.date,l.bed,l.wake,l.hours.toFixed(2),l.quality,l.note||'']));
+  state.logs.b.forEach(l=>rows.push([state.names.b,l.date,l.bed,l.wake,l.hours.toFixed(2),l.quality,l.note||'']));
+  rows.sort((a,b)=>a[1]<b[1]?-1:1);
+  const csv = rows.map(r=>r.map(c=>`"${c}"`).join(',')).join('\n');
+  const a = document.createElement('a');
+  a.href = 'data:text/csv;charset=utf-8,' + encodeURIComponent(csv);
+  a.download = 'sleep-log.csv';
+  a.click();
+}
+
+function clearData() {
+  if (!confirm('Clear all sleep data? This cannot be undone.')) return;
+  state.logs = { a:[], b:[] };
+  saveState();
+  renderHistory();
+  updateExportCount();
+  updateDataSummary();
+  showFeedback('All data cleared.');
+}
+
+function switchTab(t) {
+  document.querySelectorAll('.tab').forEach((b,i)=>b.classList.toggle('active',['log','history','compare','settings'][i]===t));
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.getElementById(`sec-${t}`).classList.add('active');
+  if (t==='compare') renderCompare();
+  if (t==='history') renderHistory();
+}
+
+loadState();
+</script>
